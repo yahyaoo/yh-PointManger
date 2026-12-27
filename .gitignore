@@ -1,0 +1,8 @@
+*.pck
+*.zip
+*.x86_64
+*.exe
+*.apk
+dist/
+out/
+

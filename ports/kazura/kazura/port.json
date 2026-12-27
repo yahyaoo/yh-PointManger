@@ -1,0 +1,24 @@
+{
+  "version": 4,
+  "name": "kazura.zip",
+  "items": ["Kazura.sh", "kazura"],
+  "items_opt": null,
+  "attr": {
+    "title": "Kazura",
+    "porter": ["yahyaoo"],
+    "desc": "A 3D garden-building game, inferred from PCK scene and resource data.",
+    "desc_md": null,
+    "inst": "Experimental. Requires a PCK extracted from your purchased Linux package. Run tools\\extract_pck.ps1 -Zip <Linux ZIP> -Out <PCK path>, then copy it to gamedata\\kazura.pck.",
+    "inst_md": null,
+    "genres": ["adventure"],
+    "image": {},
+    "rtr": false,
+    "exp": false,
+    "runtime": ["godot_4.7.1.squashfs"],
+    "store": [{"name": "itch.io", "gameurl": "https://zefrost.itch.io/kazura", "developerurl": "https://zefrost.itch.io/"}],
+    "availability": "full",
+    "reqs": [],
+    "arch": [],
+    "min_glibc": ""
+  }
+}

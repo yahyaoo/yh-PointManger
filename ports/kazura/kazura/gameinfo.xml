@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Kazura.sh</path>
+    <name>Kazura</name>
+    <desc>A 3D garden-building game, inferred from PCK scene and resource data.</desc>
+    <releasedate></releasedate>
+    <developer>ZeFrost</developer>
+    <publisher>ZeFrost</publisher>
+    <genre>Adventure</genre>
+  </game>
+</gameList>
