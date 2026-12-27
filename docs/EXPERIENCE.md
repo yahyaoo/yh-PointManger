@@ -14,7 +14,7 @@
 - **现象**：游戏启动后一直停在系统的“加载中”界面。日志（`Roms\PORTS\<游戏>\log.txt` 和 `conf\godot\app_userdata\<游戏>\logs\godot.log`）里有 `ERROR: Can't get a valid initial EGL display`。
 - **原因**：`westonwrap.sh` 里 `CRUSTY_LIBEGL` 取到的是 `/lib/aarch64-linux-gnu/libEGL.so`（glvnd 版），`CRUSTY_LIBSDL` 取到的是别的库，都不是这台机器 Mali 用的那份。
 - **做法**：让它们指向系统自带的 Mali 版：`CRUSTY_LIBEGL=/usr/lib/libEGL.so.1`、`CRUSTY_LIBSDL=/usr/lib/libSDL2-2.0.so.0`，写进 `/roms/ports/PortMaster/mod_Ubuntu.txt` 末尾。所有 port 的 `westonwrap.sh` 都会读这个文件，不用逐个改游戏脚本。（已验证：先用独立测试脚本在 Shattered Pixel Dungeon 上找到这组变量，再写进 mod_Ubuntu.txt 后，Sprout Valley 进入游戏界面。）
-- **商店升级会覆盖这个文件**（已验证：Sprout Valley 第一次启动卡住，升级过商店且没重新写入）。升级后要重新运行一次 `PM_install_runtime`（本仓库）或 `PM_repair`（PortMaster适配版仓库）。两个脚本用同一个标记 `PM_repair weston fix`，不会重复写入。
+- **商店升级会覆盖这个文件**（已验证：Sprout Valley 第一次启动卡住，升级过商店且没重新写入）。这是 RG35XX Pro 魔改 StockOS 且使用 PortMaster 适配版时的显示修复。更新后在 TF1 运行适配版仓库现有的 `PM_repair.sh`，恢复 `mod_Ubuntu.txt` 中原先的两项设置。当前仓库的公共 `PM_install_runtime.sh` 只安装运行库，不改 `mod_Ubuntu.txt`；标准 PortMaster 用户按所用固件的显示配置排查，无需运行 RG35XX Pro 专用修复脚本。
 - 掌机上 `pm_platform_helper` 会创建假的 `/dev/dri/card0`，但 Sprout Valley 的日志里仍然出现 `libdrm.so` 找不到的提示。这个提示在两个 port 上都出现过，游戏仍能进入界面，**我没有确认它有没有影响**。
 
 ## 3. Godot 版本与运行库
@@ -26,7 +26,7 @@
 ## 4. 移植流程里学到的
 
 1. **先读商店页面，再下结论。** 我最初只看 pck 里的场景节点（有 Node3D、Camera3D），把 Kazura 写成“3D 园艺建造”，实际是低多边形的数独游戏，用鼠标或触控操作。pck 里没有 `input/` 动作也是这个原因。页面上的标签和描述比反推可靠。
-2. **找到“能出画面的最小环境变量”再推广。** 先用一个测试脚本（不改游戏、不改系统）试几组变量，找到有效的一组，再决定写在哪里。写在通用位置（mod_Ubuntu.txt）比逐个改游戏脚本省事，代价是商店升级会冲掉它，所以要有恢复脚本。
+2. **区分设备适配和公共安装流程。** EGL/SDL 的全局覆盖只适用于这台无 `/dev/dri` 的 RG35XX Pro 魔改系统，应由该适配版的恢复工具管理。公共运行库安装器只根据已有 `control.txt` 定位 PortMaster 并复制运行库，不替标准系统改写图形配置。
 3. **看日志，不凭印象。** 每次失败先读 `log.txt` 和 `godot.log`，不要先改脚本。
 4. **按键映射有一个已验证的参考。** Shattered Pixel Dungeon 的 `.gptk` 在这台机器上能用（gptokeyb2、右摇杆控制鼠标、R1/L1 点击）。本仓库的默认映射参照它的语法。Start 映射成 Esc 在 Shattered Pixel Dungeon 的标题画面会直接退出游戏（已验证），所以默认不映射 Start，除非确认游戏里 Esc 只是暂停。
 5. **映射要能让用户改。** 在 port 目录放 `custom.gptk` 就会代替默认映射，重新运行安装脚本不会覆盖它。需要试原生手柄时，建一个空文件 `native_pad`，启动脚本就不启动 gptokeyb2（实验，未验证）。

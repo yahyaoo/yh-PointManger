@@ -8,6 +8,9 @@
 - TF1 系统卡与 TF2 游戏卡。TF1 在掌机中挂载为 `/mnt/mmc`，电脑上通常显示为 `E:`；TF2 挂载为 `/mnt/sdcard`。两张卡需同时插在掌机中，才能从 Ports 菜单启动游戏。
 - Windows 电脑上的 PowerShell 7、仓库文件和可读取两张 TF 卡的读卡器。
 - Godot 4.7.1 PortMaster 运行库。电脑下载运行库时需要本机 `socks5h://127.0.0.1:10808` 代理可用。
+- 标准 PortMaster 若已在其 `libs` 目录中安装此 Godot 运行库，可跳过 TF1 运行库安装，不要为了本 port 重复安装。
+
+下文 TF1/TF2 盘符、`Roms\APPS` 与 `/mnt/mmc`、`/mnt/sdcard` 路径只描述 RG35XX Pro 魔改原厂系统布局。其他固件请按其自身的卡片与 PortMaster 布局操作。
 
 ## 从零开始安装
 
@@ -45,7 +48,7 @@
 
 7. **掌机，TF1 与 TF2**：安全弹出电脑上的两张卡，同时插入掌机。TF1 是系统卡，TF2 是放置端口的游戏卡。系统中打开 APPS，运行 `PM_install_runtime.sh`。
 
-8. **掌机**：查看 TF1 的 `Roms\APPS\pm_install_runtime.txt`。确认显示运行库已安装或因目标文件大小相同而跳过。运行库复制到掌机内部 `/roms/ports/PortMaster/libs`，之后启动游戏不再从 TF1 读取运行库文件；TF1 仍作为系统卡与 TF2 一起插入，以便使用系统的 Ports 菜单。
+8. **掌机**：查看 TF1 的 `Roms\APPS\pm_install_runtime.txt`。确认显示 `OK: installed` 或同尺寸的 `SKIP`。在这台设备上运行库会复制到掌机内部 `/roms/ports/PortMaster/libs`；之后启动游戏不再从 TF1 读取运行库文件。TF1 仍作为系统卡与 TF2 一起插入，以便使用系统的 Ports 菜单。
 
 9. **掌机**：在 Ports 菜单启动 Kazura。确认能否进入数独场景、画面是否完整、灯光与雾效是否异常，以及指针操作是否响应。
 
@@ -124,13 +127,15 @@ TF1 根目录/
 ## 失败排查
 
 - 启动日志在 TF2 `Roms\PORTS\kazura\log.txt`。检查日志末尾的 PCK、运行库挂载、渲染器、shader 和音频错误。
-- 运行库安装记录在 TF1 `Roms\APPS\pm_install_runtime.txt`。确认目标 `/roms/ports/PortMaster/libs` 中存在 `godot_4.7.1.squashfs`。
+- 安装不上时先查看 TF1 `Roms\APPS\pm_install_runtime.txt`。`FAIL: no existing PortMaster installation with control.txt found` 表示脚本没有找到它支持的 PortMaster 路径；`FAIL: runtime directory missing` 或 `FAIL: no squashfs runtimes found` 表示 TF1 的 `APPS\pm_runtimes` 下没有可安装运行库；`FAIL: copy failed` 或 `FAIL: copied size mismatch` 表示目标目录写入或大小校验失败。标准 PortMaster 若已有 Godot 运行库，可跳过本安装脚本。
 - 若 port 没出现在 Ports 菜单，确认 TF1 和 TF2 同时插入，并确认 TF2 上 `.sh` 与 `kazura` 目录都在 `Roms\PORTS` 下。
 - 黑屏或图形异常时，请保留完整渲染器、shader、Forward Plus 错误上下文。反馈时附上 `log.txt`、`pm_install_runtime.txt`、本 port 的启动脚本与 `.gptk`、设备系统和 PortMaster 版本、复现步骤。PCK 错误还可附 PCK 文件大小和电脑端提取输出。不要发送或公开 PCK、Linux ZIP 和游戏美术。
 
 ## 商店升级后卡在加载界面
 
-**现象**是启动后一直停在系统加载画面，日志出现 `ERROR: Can't get a valid initial EGL display`。PortMaster 商店升级可能覆盖 `/roms/ports/PortMaster/mod_Ubuntu.txt`，原有 Weston EGL/SDL 设置丢失后，westonwrap 无法创建 EGL display。将 TF1 和 TF2 插入掌机，在 APPS 运行 `PM_install_runtime.sh`，或运行 `PM_repair.sh` 恢复显示配置，再启动游戏。查看 TF1 `Roms\APPS\pm_install_runtime.txt` 中是否出现 `FIXED` 或 `ok`。
+出现 `ERROR: Can't get a valid initial EGL display` 时，先看 TF2 游戏目录的 `log.txt`，确认错误来自 Weston/EGL。`PM_install_runtime.sh` 只安装运行库，不改 `mod_Ubuntu.txt` 或图形配置。
+
+标准 PortMaster 用户应按当前固件和 PortMaster 的既有显示配置排查，无需运行 RG35XX Pro 专用的 `PM_repair.sh`。只有 RG35XX Pro 魔改 StockOS 且此前用过 PortMaster 适配版、商店更新后再次出现相同错误时，才运行该适配版中已有的 `PM_repair.sh`，确认显示配置恢复后重启。
 
 ## 更新与卸载
 

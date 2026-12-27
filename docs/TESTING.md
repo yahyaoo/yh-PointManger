@@ -6,7 +6,7 @@
 
 - **已验证**：Sprout Valley 在设备上进入游戏界面。运行日志显示执行文件 `/tmp/godot/godot471.aarch64`，引擎首行是 `Godot Engine v4.7.1.stable`。Godot 4.7.1 运行库已加载 Godot 4.7.2 导出的 PCK。
 - **未验证**：Sprout Valley 长时间游玩、存档、各项按键和原生手柄实验模式。Kazura 尚未在设备上测试。`native_pad` 与 PortMaster 菜单 `Roms/PORTS/Imgs/<脚本名>.png` 封面约定均未验证。
-- **已定位并修复**：商店升级覆盖 `mod_Ubuntu.txt` 会使 Weston 使用默认 EGL/SDL 配置，可能报 `ERROR: Can't get a valid initial EGL display` 并卡在系统加载界面。TF1 的 `PM_install_runtime.sh` 现在会检测并补回显示配置。
+- **RG35XX Pro 专用历史问题**：商店升级会覆盖 `mod_Ubuntu.txt` 中此前由 PortMaster 适配版写入的 EGL/SDL 设置，可能报 `ERROR: Can't get a valid initial EGL display` 并卡在系统加载界面。公共 `PM_install_runtime.sh` 只负责运行库，不修改显示配置；该机按下方说明用已有 `PM_repair.sh` 恢复。
 
 ## 安装与启动测试
 
@@ -21,7 +21,9 @@
 
 ## 商店升级后卡在加载界面
 
-**现象**是启动一直停在系统加载界面，游戏日志出现 `ERROR: Can't get a valid initial EGL display`。PortMaster 商店升级覆盖 `/roms/ports/PortMaster/mod_Ubuntu.txt` 后，westonwrap 找不到原来配置的 `/usr/lib/libEGL.so.1` 与 `/usr/lib/libSDL2-2.0.so.0`，转而使用默认值。两卡插入掌机后，在 APPS 运行 TF1 上的 `PM_install_runtime.sh`，或运行 `PM_repair.sh`，再重新启动。检查 `pm_install_runtime.txt` 中 Weston display fix 部分的 `FIXED` 或 `ok` 结果。
+出现 `ERROR: Can't get a valid initial EGL display` 时先看游戏 `log.txt`，核对是否为 Weston/EGL 初始化失败。`PM_install_runtime.sh` 只安装运行库，不会改 `mod_Ubuntu.txt`。
+
+标准 PortMaster 用户按所用固件和 PortMaster 当前显示配置排查，无需 `PM_repair.sh`。仅 RG35XX Pro 魔改 StockOS 且此前使用 PortMaster 适配版、商店更新后出现同样错误时，运行 TF1 上该适配版现有的 `PM_repair.sh`，然后重试游戏。
 
 ## 失败时带回
 
@@ -30,4 +32,5 @@
 - 对应的启动脚本、默认 `.gptk` 和存在时的 `custom.gptk` 内容。
 - 游戏名、失败步骤、屏幕现象、声音情况、TF1/TF2 是否同时插入、设备系统和 PortMaster 版本。
 - PCK 错误时提供 PCK 字节数和电脑端提取输出，不要发送 PCK、Linux ZIP、游戏美术或封面原图。
-- 显示修复失败时，提供 `/roms/ports/PortMaster/mod_Ubuntu.txt` 中带 `PM_repair weston fix` 的相关行，并隐藏不相关个人信息。
+- 安装器报告失败时，提供 TF1 `Roms/APPS/pm_install_runtime.txt`。确认日志是否提示未找到含 `control.txt` 的 PortMaster、运行库目录缺失、没有 squashfs 或复制/大小校验失败。
+- RG35XX Pro 的显示修复仍失败时，提供游戏 `log.txt` 与 `PM_repair.sh` 生成的 `pm_repair.txt`，并隐藏不相关个人信息。
