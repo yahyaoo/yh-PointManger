@@ -3,10 +3,10 @@
   <game>
     <path>./Sprout Valley.sh</path>
     <name>Sprout Valley</name>
-    <desc>A 2D farming and exploration game.</desc>
-    <releasedate></releasedate>
+    <desc>Play as Nico the cat on Ostara Island, growing crops, gathering resources, trading, and building. Seasons and the Friends Forever expansion add more to explore.</desc>
     <developer>ZeFrost</developer>
     <publisher>ZeFrost</publisher>
     <genre>Simulation</genre>
+    <image>./sproutvalley/cover.png</image>
   </game>
 </gameList>

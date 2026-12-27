@@ -6,8 +6,8 @@
 
 | 游戏 | 作者 | 状态 | 静态资料 |
 | --- | --- | --- | --- |
-| Sprout Valley | ZeFrost | 未在掌机上测试 | Godot 4.7.2；2D；PCK 含 input/ 项 |
-| Kazura | ZeFrost | 实验性，未在掌机上测试 | Godot 4.7.2；3D；Forward Plus 项目特征 |
+| Sprout Valley | ZeFrost | 已进入游戏界面；长时间游玩等未验证 | Godot 4.7.2；2D 像素养成；PCK 含 input/ 项 |
+| Kazura | ZeFrost | 实验性，未在掌机上测试 | Godot 4.7.2；低多边形 3D 数独；Forward Plus 项目特征 |
 
 ## 仓库目录
 
@@ -16,5 +16,7 @@
 - `tools/`：PCK 提取、端口安装、运行库准备、验收和打包脚本。
 - `tools/device/`：在掌机运行的 PortMaster 运行库安装脚本。
 - `docs/TESTING.md`：掌机测试清单与失败信息收集说明。
+
+踩坑记录：[docs/EXPERIENCE.md](docs/EXPERIENCE.md)
 
 仓库许可证由仓库所有者决定。

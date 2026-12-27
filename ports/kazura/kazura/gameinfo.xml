@@ -3,10 +3,10 @@
   <game>
     <path>./Kazura.sh</path>
     <name>Kazura</name>
-    <desc>A 3D garden-building game, inferred from PCK scene and resource data.</desc>
-    <releasedate></releasedate>
+    <desc>A low-poly sudoku puzzle set among post-apocalyptic gardens. Select a cell and choose a number from its surrounding petals across several grid sizes.</desc>
     <developer>ZeFrost</developer>
     <publisher>ZeFrost</publisher>
-    <genre>Adventure</genre>
+    <genre>Puzzle</genre>
+    <image>./kazura/cover.png</image>
   </game>
 </gameList>

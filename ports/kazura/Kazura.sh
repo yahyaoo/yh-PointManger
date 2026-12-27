@@ -59,7 +59,17 @@ $ESUDO mount "$controlfolder/libs/${godot_runtime}.squashfs" "${godot_dir}"
 
 cd "$GAMEDIR" || exit 1
 
-$GPTOKEYB "$godot_executable" -c "$GAMEDIR/$gptk_filename" &
+if [ -f "$GAMEDIR/native_pad" ]; then
+  echo "native_pad: using Godot's native gamepad input; gptokeyb2 is disabled (experimental)"
+else
+  if [ -f "$GAMEDIR/custom.gptk" ]; then
+    active_gptk="$GAMEDIR/custom.gptk"
+  else
+    active_gptk="$GAMEDIR/$gptk_filename"
+  fi
+  echo "gptokeyb2 config: $active_gptk"
+  $GPTOKEYB2 "$godot_executable" -c "$active_gptk" &
+fi
 pm_platform_helper "$godot_dir/$godot_executable"
 
 $ESUDO "$weston_dir/westonwrap.sh" headless noop kiosk crusty_x11egl \

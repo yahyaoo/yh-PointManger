@@ -6,11 +6,11 @@
   "attr": {
     "title": "Sprout Valley",
     "porter": ["yahyaoo"],
-    "desc": "A 2D farming and exploration game.",
+    "desc": "Play as Nico the cat on Ostara Island, growing crops, gathering resources, trading, and building. Seasons and the Friends Forever expansion add more to explore.",
     "desc_md": null,
     "inst": "Requires a PCK extracted from your purchased Linux package. Run tools\\extract_pck.ps1 -Zip <Linux ZIP> -Out <PCK path>, then copy it to gamedata\\sproutvalley.pck.",
     "inst_md": null,
-    "genres": ["simulation", "adventure"],
+    "genres": ["simulation"],
     "image": {},
     "rtr": false,
     "exp": false,

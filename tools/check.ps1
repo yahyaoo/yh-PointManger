@@ -3,7 +3,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $shell = 'D:\Program Files\w64devkit\bin\sh.exe'
 $requiredPaths = @(
     'README.md', 'docs\TESTING.md', 'tools\extract_pck.ps1', 'tools\install_to_card.ps1',
-    'tools\get_runtime.ps1', 'tools\setup_runtime_card.ps1', 'tools\device\PM_install_runtime.sh', 'tools\build_zip.ps1', '.gitignore'
+    'tools\get_runtime.ps1', 'tools\setup_runtime_card.ps1', 'tools\fetch_art.ps1', 'tools\device\PM_install_runtime.sh', 'tools\build_zip.ps1', '.gitignore'
 )
 foreach ($port in @('sproutvalley', 'kazura')) {
     $display = if ($port -eq 'sproutvalley') { 'Sprout Valley' } else { 'Kazura' }
@@ -38,6 +38,8 @@ Write-Output "通过：$($xmlFiles.Count) 个 XML 可解析"
 
 $forbidden = Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/](dist|out)[\\/]' -and $_.Extension -in @('.pck', '.zip', '.x86_64', '.exe', '.apk', '.png') }
 if ($forbidden) { throw "仓库发现禁止的二进制或美术文件：$($forbidden.FullName -join ', ')" }
+$customConfigs = Get-ChildItem -LiteralPath $root -Recurse -File -Filter 'custom.gptk'
+if ($customConfigs) { throw "仓库不能包含用户自定义配置：$($customConfigs.FullName -join ', ')" }
 $textFiles = Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in @('.ps1', '.sh', '.md', '.json', '.xml', '.txt', '.gptk', '.gitignore') }
 $tokenMarker = 'github' + '_pat_'
 foreach ($file in $textFiles) { if ((Get-Content -Raw -LiteralPath $file.FullName).Contains($tokenMarker)) { throw "发现疑似令牌字样：$($file.FullName)" } }
@@ -82,7 +84,11 @@ foreach ($testCase in @(
     @{ Id = 'sproutvalley'; Zip = 'D:\data\生活\games\SproutValley-Linux.zip' },
     @{ Id = 'kazura'; Zip = 'D:\data\生活\games\kazura_linux.zip' }
 )) {
+    $customConfig = Join-Path (Join-Path $installCard "Roms\PORTS\$($testCase.Id)") 'custom.gptk'
+    New-Item -ItemType Directory -Force (Split-Path -Parent $customConfig) | Out-Null
+    [IO.File]::WriteAllText($customConfig, 'keep-user-custom-config', [Text.UTF8Encoding]::new($false))
     & (Join-Path $PSScriptRoot 'install_to_card.ps1') -Card $installCard -Port $testCase.Id -Zip $testCase.Zip
+    if ([IO.File]::ReadAllText($customConfig) -ne 'keep-user-custom-config') { throw "install_to_card.ps1 覆盖了 custom.gptk：$($testCase.Id)" }
     $installedFiles = Get-ChildItem -LiteralPath (Join-Path $installCard 'Roms\PORTS') -Recurse -File
     if ($installedFiles | Where-Object { $_.Name -ieq 'README.md' }) { throw "install_to_card.ps1 复制了 README.md：$($testCase.Id)" }
 }

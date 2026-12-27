@@ -1,26 +1,21 @@
-back = esc
-start = p
+[config]
+deadzone_triggers = 3000
+mouse_delay = 16
+mouse_slow_scale = 30
+deadzone_mode = axial
+deadzone = 12000
+deadzone_scale = 10
+deadzone_delay = 16
 
-a = enter
-b = esc
-x = e
-y = q
-
-r1 = space
-l1 = shift
-r2 = \"
-l2 = \"
-
-up = w
-down = s
-left = a
-right = d
-left_analog_up = w
-left_analog_down = s
-left_analog_left = a
-left_analog_right = d
-
-right_analog_up = up
-right_analog_down = down
-right_analog_left = left
-right_analog_right = right
+[controls]
+exclusive = true
+a = mouse_left
+b = mouse_right
+start = esc
+up = up
+down = down
+left = left
+right = right
+left_analog = mouse_movement
+right_analog = mouse_movement
+r3 = mouse_slow

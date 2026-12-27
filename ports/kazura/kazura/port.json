@@ -6,11 +6,11 @@
   "attr": {
     "title": "Kazura",
     "porter": ["yahyaoo"],
-    "desc": "A 3D garden-building game, inferred from PCK scene and resource data.",
+    "desc": "A low-poly sudoku puzzle set among post-apocalyptic gardens. Select a cell and choose a number from its surrounding petals across several grid sizes.",
     "desc_md": null,
     "inst": "Experimental. Requires a PCK extracted from your purchased Linux package. Run tools\\extract_pck.ps1 -Zip <Linux ZIP> -Out <PCK path>, then copy it to gamedata\\kazura.pck.",
     "inst_md": null,
-    "genres": ["adventure"],
+    "genres": ["puzzle"],
     "image": {},
     "rtr": false,
     "exp": false,
