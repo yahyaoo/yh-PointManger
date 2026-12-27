@@ -67,6 +67,10 @@ Kazura 的 PCK 没有 input/ 项，页面玩法说明以鼠标和触控点选为
 | L1／R1 | 无映射 | 暂无默认映射 |
 | R3 | mouse_slow | 鼠标慢速修饰键，待验证 |
 
+RG35XX Pro 的一次设备反馈显示，按住 Select 再按 A 可以确认，按住 Select 再按 B 可以取消。PCK 没有 `input/` 动作，当前 `kazura.gptk` 也未设置 Select 键或 chord/state；因此这项行为来自游戏内置 GUI/原生手柄、PortMaster 全局输入处理或实际运行配置中的其他一层，现有日志与配置不足以区分。请先按住 Select+A 开始，按住 Select+B 返回/取消。
+
+默认配置保留 A=`mouse_left` 与 B=`mouse_right`，不替换为键盘 Enter/Esc，以免丢失菜单和数独的鼠标点击。左摇杆与右摇杆都配置为 `mouse_movement`，R3 配置为 `mouse_slow`，所以任一摇杆都应可移动同一个指针，按住 R3 应减慢移动。指针能否显示、移动速度是否足够，以及 Select 组合是否与鼠标映射同时生效仍待复测。
+
 ## 修改按键
 
 默认映射文件在 TF2 `Roms\PORTS\kazura\kazura\kazura.gptk`。复制它到同目录并命名为 `custom.gptk`，再编辑副本。启动脚本发现该文件后优先加载；重新运行电脑安装脚本不会覆盖卡上已有的 `custom.gptk`。启动日志会打印实际加载的配置路径。
@@ -130,6 +134,7 @@ TF1 根目录/
 - 安装不上时先查看 TF1 `Roms\APPS\pm_install_runtime.txt`。`FAIL: no existing PortMaster installation with control.txt found` 表示脚本没有找到它支持的 PortMaster 路径；`FAIL: runtime directory missing` 或 `FAIL: no squashfs runtimes found` 表示 TF1 的 `APPS\pm_runtimes` 下没有可安装运行库；`FAIL: copy failed` 或 `FAIL: copied size mismatch` 表示目标目录写入或大小校验失败。标准 PortMaster 若已有 Godot 运行库，可跳过本安装脚本。
 - 若 port 没出现在 Ports 菜单，确认 TF1 和 TF2 同时插入，并确认 TF2 上 `.sh` 与 `kazura` 目录都在 `Roms\PORTS` 下。
 - 黑屏或图形异常时，请保留完整渲染器、shader、Forward Plus 错误上下文。反馈时附上 `log.txt`、`pm_install_runtime.txt`、本 port 的启动脚本与 `.gptk`、设备系统和 PortMaster 版本、复现步骤。PCK 错误还可附 PCK 文件大小和电脑端提取输出。不要发送或公开 PCK、Linux ZIP 和游戏美术。
+- 菜单不能开始或设置打不开时，先试移动左摇杆或右摇杆让指针移到菜单项，再按住 Select+A。取消/返回试 Select+B。仍失败时带回完整 `log.txt`、当前 `kazura.gptk` 和是否存在 `custom.gptk`，并记录 Select 单按、A/B 单按和组合按键各自的结果、左右摇杆方向与指针是否可见。不要删掉 A/B 鼠标点击映射来试 Enter/Esc。
 
 ## 商店升级后卡在加载界面
 

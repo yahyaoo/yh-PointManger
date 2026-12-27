@@ -54,28 +54,30 @@
 
 ## 按键
 
-PCK 的 input/ 配置包含方向键与原生手柄方向事件。确认事件绑定 Enter、空格、E 和手柄 A，取消绑定 Esc 和手柄 B。port 默认用 gptokeyb2 把掌机按键映射为键盘与鼠标输入。
+PCK 的 input/ 配置同时定义了原生手柄和键盘动作。默认启动直接让 Godot 读取手柄，不运行 gptokeyb2。只有在 TF2 游戏目录新建 `force_gptokeyb2` 空文件才切换到键鼠兼容回退。
 
 | 掌机按键 | 初始映射 | 依据或状态 |
 | --- | --- | --- |
-| 十字键／左摇杆 | 方向键 | 对应 PCK 的方向键事件 |
-| A | Enter | 对应确认事件与手柄 A |
-| B | Esc | 对应取消事件与手柄 B |
-| X | Q | 操作名待游戏内核对 |
-| Y | Y | 对应 PCK 的表情键，实际效果待核对 |
-| L1 | 鼠标右键 | 点击用途待掌机验证 |
-| R1 | 鼠标左键 | 点击用途待掌机验证 |
-| L2 | Tab | 实际用途待验证 |
-| R2 | Shift | 实际用途待验证 |
-| L3 | E | PCK 中的互动键，具体手感待验证 |
-| 右摇杆 | 鼠标移动 | 指针操作推断，待掌机验证 |
-| Start | 无映射 | PCK 将 Esc 用于取消和暂停，暂不映射 Start |
+| 十字键／左摇杆 | 原生方向输入 | 对应 PCK 的方向动作 |
+| A | 原生 A | 对应 `ui_accept`、`ui_interact` |
+| B | 原生 B | 对应 `ui_cancel`；键盘动作是 Esc |
+| X | 原生 X | 对应 `ui_inventory`；键盘动作是 I |
+| Y | 原生 Y | 对应 PCK 的表情动作 |
+| L1 | 原生手柄输入 | PCK 将 JoypadButton 9 绑定 `ui_pg_up`；设备反馈实体 L1 未触发标签切换 |
+| R1 | 原生手柄输入 | PCK 将 JoypadButton 10 绑定 `ui_pg_down`，同时也绑定 `ui_shift` |
+| L2／R2 | 原生手柄输入 | 设备反馈可用于切换标签；具体哪侧对应前/后页待复测 |
+| L2（回退） | Tab | gptokeyb2 兼容配置 |
+| R2（回退） | Shift | gptokeyb2 兼容配置 |
+| L3（回退） | E | 对应 `ui_interact` |
+| Start | 原生 Start | 对应 `ui_pause`，键盘动作是 Esc |
 
-游戏 PCK 还包含原生手柄动作，但 PortMaster 下能否直接使用尚未测试。默认配置使用 gptokeyb2 新格式，具体手感仍需实机调整。
+PCK 的 `ui_pg_up`、`ui_pg_down` 分别绑定 JoypadButton 9、10，`ui_shift` 也绑定 JoypadButton 10。RG35XX Pro 的设备反馈是实体 L1 不起作用，L2 或 R2 可以切换 tab；前进/后退方向和 L2、R2 中优先使用哪一个仍待确认。键鼠回退仍把 L1/R1 用作鼠标右/左键，未把 tab 切换映射到回退配置，因此 tab 应优先使用默认原生模式。菜单/背包的标签效果与 R1/Shift 复用仍需上机复测。
+
+键盘 PCK 输入表中没有 M 键绑定。`ui_pause` 使用 Esc 与 Start，`ui_cancel` 使用 Esc 与 B。因此默认原生模式下 Start 触发暂停动作、B 负责取消；兼容回退中 B 与 Start 都发送 Esc。将 B 改成 M 缺少 PCK 输入动作依据。
 
 ## 修改按键
 
-默认映射文件在 TF2 `Roms\PORTS\sproutvalley\sproutvalley\sproutvalley.gptk`。复制它到同目录并命名为 `custom.gptk`，再编辑副本。启动脚本发现该文件后优先加载；重新运行电脑安装脚本不会覆盖卡上已有的 `custom.gptk`。启动日志会打印实际加载的配置路径。
+默认兼容映射文件在 TF2 `Roms\PORTS\sproutvalley\sproutvalley\sproutvalley.gptk`。复制它到同目录并命名为 `custom.gptk`，再编辑副本。只有创建 `force_gptokeyb2` 后才会加载 `custom.gptk`；重新运行电脑安装脚本不会覆盖卡上已有的自定义文件。启动日志会打印所选模式和配置路径。
 
 | 配置项 | 作用 |
 | --- | --- |
@@ -87,7 +89,7 @@ PCK 的 input/ 配置包含方向键与原生手柄方向事件。确认事件�
 | `esc`、`enter`、`space`、`tab`、`shift`、`q`、`e`、`w`、`a`、`s`、`d`、`p`、数字键、`f1`–`f12` | 已从 SPD 示例、PortMaster 文件或 gptokeyb2 字符串中确认的键盘值 |
 | `mouse_left`、`mouse_right`、`mouse_movement`、`mouse_slow` | 已确认的鼠标值 |
 
-还可尝试 Godot 原生手柄模式：在 TF2 `Roms\PORTS\sproutvalley\` 下新建空文件 `native_pad`，启动时会跳过 gptokeyb2；删除该文件可恢复。此模式尚未在掌机验证，并会忽略 `custom.gptk`。
+默认模式就是 Godot 原生手柄输入，不启动 gptokeyb2。若原生输入不适用于当前环境，在 TF2 `Roms\PORTS\sproutvalley\` 下新建空文件 `force_gptokeyb2`，启动脚本会改用 `custom.gptk`（若存在）或默认 `sproutvalley.gptk`；删除该文件即可恢复原生模式。兼容配置中 X 映射 I、L3 映射 E、Start 映射 Esc，L1/R1 保留鼠标右/左键。
 
 ## TF2 上的目录结构
 
@@ -102,7 +104,7 @@ TF2 根目录/
             ├── sproutvalley.md
             ├── sproutvalley.gptk
             ├── custom.gptk              # 用户自建，可选
-            ├── native_pad               # 空标记文件，可选
+            ├── force_gptokeyb2          # 空标记文件，可选回退开关
             ├── cover.png                # 可选，fetch_art 下载
             ├── screenshot.png           # 可选，fetch_art 下载
             ├── log.txt                 # 启动后生成
@@ -128,7 +130,8 @@ TF1 根目录/
 ## 已验证与未验证事项
 
 - **已验证**：运行库中的程序名为 `/tmp/godot/godot471.aarch64`，与 `godot471.$DEVICE_ARCH` 相符。Godot 4.7.1 运行库成功加载 Godot 4.7.2 导出的 PCK，并进入 Sprout Valley 游戏界面。
-- **未验证**：长时间游玩、存档、默认按键实际效果、原生手柄事件和 `native_pad` 实验模式。封面文件在 PortMaster 菜单 `Roms\PORTS\Imgs` 中的命名约定也待核实。
+- **已验证**：PCK 原生手柄输入含 tab 翻页动作；设备反馈实体 L1 不起作用，L2 或 R2 可以切换 tab。
+- **未验证**：菜单/背包的完整 tab 行为、前进/后退方向、L2/R2 中优先使用哪一个、R1/Shift 复用，以及 `force_gptokeyb2` 回退模式。长时间游玩与存档也未验证。封面文件在 PortMaster 菜单 `Roms\PORTS\Imgs` 中的命名约定仍待核实。
 
 ## 失败排查
 

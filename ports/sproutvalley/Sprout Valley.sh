@@ -59,16 +59,16 @@ $ESUDO mount "$controlfolder/libs/${godot_runtime}.squashfs" "${godot_dir}"
 
 cd "$GAMEDIR" || exit 1
 
-if [ -f "$GAMEDIR/native_pad" ]; then
-  echo "native_pad: using Godot's native gamepad input; gptokeyb2 is disabled (experimental)"
-else
+if [ -f "$GAMEDIR/force_gptokeyb2" ]; then
   if [ -f "$GAMEDIR/custom.gptk" ]; then
     active_gptk="$GAMEDIR/custom.gptk"
   else
     active_gptk="$GAMEDIR/$gptk_filename"
   fi
-  echo "gptokeyb2 config: $active_gptk"
+  echo "input mode: gptokeyb2 compatibility fallback; config: $active_gptk"
   $GPTOKEYB2 "$godot_executable" -c "$active_gptk" &
+else
+  echo "input mode: Godot native gamepad; gptokeyb2 disabled"
 fi
 pm_platform_helper "$godot_dir/$godot_executable"
 

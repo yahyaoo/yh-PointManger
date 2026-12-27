@@ -4,22 +4,22 @@
 
 ## 按键
 
-PCK 的 input/ 设置包含方向键和手柄方向事件，确认绑定 Enter、空格、E 与手柄 A，取消绑定 Esc 与手柄 B。以下是 gptokeyb2 初始映射。
+PCK 的 input/ 设置包含方向键和原生手柄事件。默认使用 Godot 原生手柄输入；仅在 TF2 游戏目录创建 `force_gptokeyb2` 空文件时才使用下面的 gptokeyb2 兼容映射。
 
 | 按键 | 操作 |
 | --- | --- |
 | 十字键／左摇杆 | 方向键 |
 | A | Enter |
 | B | Esc |
-| X | Q |
+| X | I |
 | Y | Y |
-| L1 | 鼠标右键 |
-| R1 | 鼠标左键 |
+| L1／R1 | 鼠标右键／左键 |
 | R2 | Shift |
 | L2 | Tab |
+| L3 | E（互动） |
 | 右摇杆 | 鼠标移动 |
-| Start | 无映射 |
+| Start | Esc |
 
-PCK 同时配置原生手柄方向和按钮事件。默认通过 gptokeyb2 提供键盘输入和鼠标指针控制。按键功能仍需在设备上调整验证。
+PCK 将 I 绑定库存、E 绑定互动、Esc 绑定取消与暂停。M 没有出现在 PCK 的 input/ 键绑定中。肩键原生动作含 `ui_pg_up`／`ui_pg_down`，其中 R1 同时绑定 `ui_shift`，实际标签行为需要复测。
 
 Sprout Valley 已在 RG35XX Pro 进入游戏界面。首次启动曾因 PortMaster 商店升级覆盖显示配置而卡住，处理方法见 port README 的故障说明。长时间游玩、存档、按键映射与原生手柄模式仍待验证。
