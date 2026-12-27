@@ -3,10 +3,11 @@ $root = Split-Path -Parent $PSScriptRoot
 $shell = 'D:\Program Files\w64devkit\bin\sh.exe'
 $requiredPaths = @(
     'README.md', 'docs\TESTING.md', 'tools\extract_pck.ps1', 'tools\install_to_card.ps1',
-    'tools\get_runtime.ps1', 'tools\device\PM_install_runtime.sh', 'tools\build_zip.ps1', '.gitignore'
+    'tools\get_runtime.ps1', 'tools\setup_runtime_card.ps1', 'tools\device\PM_install_runtime.sh', 'tools\build_zip.ps1', '.gitignore'
 )
 foreach ($port in @('sproutvalley', 'kazura')) {
     $display = if ($port -eq 'sproutvalley') { 'Sprout Valley' } else { 'Kazura' }
+    $requiredPaths += "ports\$port\README.md"
     $requiredPaths += "ports\$port\$display.sh", "ports\$port\$port\port.json", "ports\$port\$port\gameinfo.xml", "ports\$port\$port\$port.md", "ports\$port\$port\$port.gptk", "ports\$port\$port\gamedata\README.txt"
 }
 foreach ($relativePath in $requiredPaths) { if (-not (Test-Path -LiteralPath (Join-Path $root $relativePath))) { throw "交付文件缺失：$relativePath" } }
@@ -62,3 +63,27 @@ foreach ($testCase in @(
     finally { $stream.Dispose() }
     Write-Output "通过：$($testCase.Id) PCK 封装、GDPC 头部和 format 4"
 }
+
+& (Join-Path $PSScriptRoot 'build_zip.ps1')
+if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'build_zip.ps1 执行失败。' }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+foreach ($port in @('sproutvalley', 'kazura')) {
+    $archiveName = (Get-Content -Raw -LiteralPath (Join-Path $root "ports\$port\$port\port.json") | ConvertFrom-Json).name
+    $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $root "dist\$archiveName"))
+    try {
+        if ($archive.Entries | Where-Object { [IO.Path]::GetFileName($_.FullName) -ieq 'README.md' }) { throw "port ZIP 包含 README.md：$archiveName" }
+    }
+    finally { $archive.Dispose() }
+}
+Write-Output '通过：port ZIP 不包含 README.md'
+
+$installCard = Join-Path $env:TEMP 'yh-PointManger-readme-copy-check'
+foreach ($testCase in @(
+    @{ Id = 'sproutvalley'; Zip = 'D:\data\生活\games\SproutValley-Linux.zip' },
+    @{ Id = 'kazura'; Zip = 'D:\data\生活\games\kazura_linux.zip' }
+)) {
+    & (Join-Path $PSScriptRoot 'install_to_card.ps1') -Card $installCard -Port $testCase.Id -Zip $testCase.Zip
+    $installedFiles = Get-ChildItem -LiteralPath (Join-Path $installCard 'Roms\PORTS') -Recurse -File
+    if ($installedFiles | Where-Object { $_.Name -ieq 'README.md' }) { throw "install_to_card.ps1 复制了 README.md：$($testCase.Id)" }
+}
+Write-Output '通过：install_to_card.ps1 复制结果不包含 README.md'

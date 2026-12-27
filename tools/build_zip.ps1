@@ -12,9 +12,10 @@ foreach ($port in @('sproutvalley', 'kazura')) {
     $archive = [IO.Compression.ZipArchive]::new($archiveStream, [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($item in $metadata.items) {
+            if ([IO.Path]::GetFileName($item) -ieq 'README.md') { continue }
             $source = Join-Path $portDirectory $item
             if (Test-Path -LiteralPath $source -PathType Container) {
-                Get-ChildItem -LiteralPath $source -Recurse -File | ForEach-Object {
+                Get-ChildItem -LiteralPath $source -Recurse -File | Where-Object { $_.Name -ne 'README.md' } | ForEach-Object {
                     $relative = $_.FullName.Substring($portDirectory.Length).TrimStart('\') -replace '\\', '/'
                     $entry = $archive.CreateEntry($relative, [IO.Compression.CompressionLevel]::Optimal)
                     $entryStream = $entry.Open()

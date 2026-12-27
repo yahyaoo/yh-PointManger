@@ -9,7 +9,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $sourcePort = Join-Path $root "ports\$Port"
 $targetPort = Join-Path $Card 'Roms\PORTS'
 New-Item -ItemType Directory -Force $targetPort | Out-Null
-foreach ($file in Get-ChildItem -LiteralPath $sourcePort -File) {
+foreach ($file in Get-ChildItem -LiteralPath $sourcePort -File | Where-Object { $_.Name -ne 'README.md' }) {
     $destination = Join-Path $targetPort $file.Name
     Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
     if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash) { throw "SHA256 校验失败：$($file.Name)" }
